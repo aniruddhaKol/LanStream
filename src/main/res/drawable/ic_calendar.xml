@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calendar outline like the mockup's, in the ink colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4.5,5.5h15a1,1 0,0 1,1 1v13a1,1 0,0 1,-1 1h-15a1,1 0,0 1,-1 -1v-13a1,1 0,0 1,1 -1zM3.5,10h17M8,3.5v4M16,3.5v4"
+        android:strokeWidth="1.7"
+        android:strokeColor="@color/ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

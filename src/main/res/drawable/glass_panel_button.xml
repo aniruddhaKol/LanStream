@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The weather panel: the raised glass panel, with an amber edge when the remote's focus is on it (OK = change place) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item android:drawable="@drawable/glass_panel" />
+            <item android:bottom="5dp">
+                <shape android:shape="rectangle">
+                    <stroke android:width="3dp" android:color="@color/focus" />
+                    <corners android:radius="22dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:drawable="@drawable/glass_panel" />
+</selector>

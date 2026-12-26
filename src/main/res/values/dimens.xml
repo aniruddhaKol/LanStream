@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The photo reaches out to the zig-zag outer points (ZigzagFrame margin), so only the teeth trim it -->
+    <dimen name="photo_inset">8dp</dimen>
+</resources>

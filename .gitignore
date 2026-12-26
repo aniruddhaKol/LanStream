@@ -1,0 +1,17 @@
+# Gradle / Kotlin / Android output
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.idsig
+
+# Signing material
+*.keystore
+*.jks
+*.pem
+*.key
+
+# Local build copies
+releases/

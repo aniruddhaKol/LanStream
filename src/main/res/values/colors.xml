@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From the mockup: navy ink, soft grey text, pastel page, glassy white panels -->
+    <color name="ink">#14213D</color>
+    <color name="muted">#5B6480</color>
+    <color name="page">#EDE6F2</color>
+    <color name="glass">#B8FFFFFF</color>
+    <color name="glass_edge">#E6FFFFFF</color>
+    <color name="veil">#59FFFFFF</color>
+    <color name="accent">#3F51B5</color>
+    <color name="focus">#FFB74D</color>
+    <!-- Photo details on black glass: white values, soft blue-grey labels, faint light stripe on every other row -->
+    <color name="info_value">#FFFFFFFF</color>
+    <color name="info_label">#FFAEB8D6</color>
+    <color name="info_hint">#B3AEB8D6</color>
+    <color name="info_row_alt">#17FFFFFF</color>
+</resources>
