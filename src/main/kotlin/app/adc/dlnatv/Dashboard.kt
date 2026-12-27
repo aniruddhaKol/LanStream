@@ -69,7 +69,7 @@ class Dashboard(private val context: Context) {
     private var currentDimensions = ""
     private var currentCount = ""
     private val info: android.widget.TableLayout = view.findViewById(R.id.photoInfo)
-    private val frame: View = view.findViewById(R.id.frame)
+    private val frame: ZigzagFrame = view.findViewById(R.id.frame)
     private val weatherPanel: View = view.findViewById(R.id.weatherPanel)
 
     private val screenWidth = context.resources.displayMetrics.widthPixels
@@ -334,6 +334,8 @@ class Dashboard(private val context: Context) {
         photo.alpha = 0f
         photo.setImageBitmap(bitmap)
         photo.animate().alpha(1f).setDuration(900).withEndAction { photoBack.setImageDrawable(null) }.start()
+        // The photo's zig-zag cut edges slide to the new photo's shape while it fades in.
+        frame.setPhotoSize(bitmap.width, bitmap.height)
         // Tiny copies stretched out give the soft, blurred background and the fill beside the photo.
         // (shrunk to 24×14, then grown back to 384×224 with smoothing, so it stays soft without blocks when stretched)
         val blur = Bitmap.createScaledBitmap(Bitmap.createScaledBitmap(bitmap, 24, 14, true), 384, 224, true)

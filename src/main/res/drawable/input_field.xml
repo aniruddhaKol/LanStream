@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text box in a dialog (city search): pill like the choices, royal-blue ring while typing -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/card_focused" />
+            <stroke
+                android:width="3dp"
+                android:color="@color/brand" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/pill" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</selector>

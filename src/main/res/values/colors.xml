@@ -9,7 +9,21 @@
     <color name="veil">#59FFFFFF</color>
     <color name="accent">#3F51B5</color>
     <color name="focus">#FFB74D</color>
-    <!-- Photo details on black glass: white values, soft blue-grey labels, faint light stripe on every other row -->
+    <!-- Settings and its dialogs (redesign): royal-blue line icons and focus ring, deep navy text, frosted cards -->
+    <color name="brand">#2F4CC2</color>
+    <color name="ink_deep">#1B2A57</color>
+    <color name="muted_deep">#3F4B70</color>
+    <color name="card">#E6F3F4FA</color>
+    <color name="card_focused">#FFFFFFFF</color>
+    <color name="card_selected_bottom">#F2F4FF</color>
+    <color name="select">#1F45D3</color>
+    <color name="card_shadow">#2E1B2A57</color>
+    <color name="icon_disc">#DCE2F6</color>
+    <color name="pill">#E7E9F5</color>
+    <color name="panel_top">#FFFFFFFF</color>
+    <color name="panel_bottom">#EDF0FA</color>
+    <color name="on_sky">#FFFFFFFF</color>
+    <color name="on_sky_soft">#EBFFFFFF</color>    <!-- Photo details on black glass: white values, soft blue-grey labels, faint light stripe on every other row -->
     <color name="info_value">#FFFFFFFF</color>
     <color name="info_label">#FFAEB8D6</color>
     <color name="info_hint">#B3AEB8D6</color>

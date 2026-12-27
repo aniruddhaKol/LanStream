@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lan Stream</string>
+    <string name="ok_select">OK · Select</string>
+    <string name="screensaver_tip_title">To use it as the screensaver</string>
+    <string name="screensaver_tip_path">Settings › Device Preferences › Screen saver › Lan Stream</string>
 </resources>

@@ -110,7 +110,8 @@
             android:nextFocusDown="@id/weatherPanel"
             android:nextFocusUp="@id/settingsButton">
 
-            <!-- The whole photo is shown (never cut); a blurred copy fills the space beside it -->
+            <!-- The whole photo is shown; a blurred copy fills the space beside it and bites into its free edges
+                 with the frame's zig-zag -->
             <ImageView
                 android:id="@+id/photoFill"
                 android:layout_width="match_parent"

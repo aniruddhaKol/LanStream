@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings card. Idle: frosted white with a soft lower edge, drawn inset (14dp at the sides, 5dp top and bottom).
+     Focused: fills the whole row, so it stands out bigger without scaling the view: near-white with a heavy
+     royal-blue ring. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item
+                android:left="2dp"
+                android:right="2dp"
+                android:top="4dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/card_shadow" />
+                    <corners android:radius="24dp" />
+                </shape>
+            </item>
+            <item android:bottom="3dp">
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="270"
+                        android:endColor="@color/card_selected_bottom"
+                        android:startColor="@color/card_focused" />
+                    <stroke
+                        android:width="4dp"
+                        android:color="@color/select" />
+                    <corners android:radius="24dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item
+                android:bottom="5dp"
+                android:left="14dp"
+                android:right="14dp"
+                android:top="8dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/card_shadow" />
+                    <corners android:radius="20dp" />
+                </shape>
+            </item>
+            <item
+                android:bottom="8dp"
+                android:left="14dp"
+                android:right="14dp"
+                android:top="5dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/card" />
+                    <corners android:radius="20dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

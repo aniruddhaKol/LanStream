@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A choice in a dialog: soft lavender pill; white with a royal-blue ring when focused -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item android:top="2dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/card_shadow" />
+                    <corners android:radius="24dp" />
+                </shape>
+            </item>
+            <item android:bottom="2dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/card_focused" />
+                    <stroke
+                        android:width="3dp"
+                        android:color="@color/brand" />
+                    <corners android:radius="24dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/pill" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</selector>

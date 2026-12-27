@@ -37,6 +37,7 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
+            android:theme="@style/Theme.DlnaTv.Settings"
             android:screenOrientation="landscape" />
 
         <!-- The screensaver -->

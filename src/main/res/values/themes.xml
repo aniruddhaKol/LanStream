@@ -7,6 +7,25 @@
         <item name="android:textColorPrimary">@color/ink</item>
     </style>
 
+    <!-- Settings: the same, with Lato text (the dashboard keeps the system font) -->
+    <style name="Theme.DlnaTv.Settings">
+        <item name="android:fontFamily">@font/lato</item>
+    </style>
+
+    <!-- Lato text for the app's dialogs, wherever they open (also from the dashboard) -->
+    <style name="LatoText">
+        <item name="android:fontFamily">@font/lato</item>
+    </style>
+
+    <!-- Text straight on the Settings sky: white with a soft dark shadow so it reads on blue and on pink clouds -->
+    <style name="OnSky">
+        <item name="android:textColor">@color/on_sky</item>
+        <item name="android:shadowColor">#73101B3A</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">1.5</item>
+        <item name="android:shadowRadius">5</item>
+    </style>
+
     <style name="Theme.DlnaTv.Fullscreen">
         <item name="android:windowFullscreen">true</item>
     </style>
