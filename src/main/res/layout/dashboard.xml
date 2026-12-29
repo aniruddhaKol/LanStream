@@ -83,6 +83,34 @@
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 
+            <!-- DLNA photos / Internet Radio switch (app only; the screensaver always shows the photos).
+                 ◀ ▶ ▲ never leave the top bar; ▼ goes down to the photo or the radio. -->
+            <LinearLayout
+                android:id="@+id/modeSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/mode_track"
+                android:orientation="horizontal"
+                android:padding="2dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/modeDlna"
+                    style="@style/ModeSegment"
+                    android:nextFocusLeft="@id/modeDlna"
+                    android:nextFocusUp="@id/modeDlna"
+                    android:drawableStart="@drawable/ic_mode_tv"
+                    android:text="DLNA" />
+
+                <TextView
+                    android:id="@+id/modeRadio"
+                    style="@style/ModeSegment"
+                    android:nextFocusUp="@id/modeRadio"
+                    android:drawableStart="@drawable/ic_mode_radio"
+                    android:text="Internet Radio" />
+            </LinearLayout>
+
             <!-- Settings (app only; the screensaver hides it) -->
             <ImageButton
                 android:id="@+id/settingsButton"
@@ -93,7 +121,8 @@
                 android:contentDescription="Settings"
                 android:padding="9dp"
                 android:scaleType="fitCenter"
-                android:nextFocusDown="@id/frame"
+                android:nextFocusRight="@id/settingsButton"
+                android:nextFocusUp="@id/settingsButton"
                 android:src="@drawable/ic_settings"
                 android:visibility="gone" />
         </LinearLayout>
@@ -161,6 +190,9 @@
                 android:shrinkColumns="1"
                 android:visibility="gone" />
         </app.adc.dlnatv.ZigzagFrame>
+
+        <!-- Internet Radio: takes the photo's place when chosen in the top bar -->
+        <include layout="@layout/radio_panel" />
 
         <!-- Weather: now (with humidity and AQI), then the next 6 hours -->
         <LinearLayout

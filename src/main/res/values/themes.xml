@@ -26,6 +26,38 @@
         <item name="android:shadowRadius">5</item>
     </style>
 
+    <!-- One half of the top bar's DLNA / Internet Radio switch -->
+    <style name="ModeSegment">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@drawable/mode_segment</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@color/mode_segment_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textColor">@color/mode_segment_text</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <!-- Radio tabs (Favourites, Popular, Languages, Genres): chosen tab bold with a navy bar under it -->
+    <style name="RadioTab">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@drawable/radio_tab</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
     <style name="Theme.DlnaTv.Fullscreen">
         <item name="android:windowFullscreen">true</item>
     </style>

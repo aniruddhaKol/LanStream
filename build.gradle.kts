@@ -1,4 +1,5 @@
-// DLNA TV: an Android TV screensaver and dashboard. Photos from a DLNA server, clock, weather with humidity and AQI.
+// DLNA TV: an Android TV screensaver and dashboard. Photos from a DLNA server, clock, weather with humidity and AQI;
+// the app also plays internet radio.
 plugins {
     id("com.android.application") version "8.13.2"
     id("org.jetbrains.kotlin.android") version "2.2.20"
@@ -14,7 +15,7 @@ android {
         targetSdk = 36
         // Build number: build.ps1 adds 1 on every build. versionName: patch +1 in every release (0.1.0 … 0.1.49, then 0.2.0).
         versionCode = file("build-number.txt").readText().trim().toInt()
-        versionName = "0.1.1"
+        versionName = "0.1.2"
     }
 
     buildTypes {
@@ -39,4 +40,8 @@ kotlin {
 dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    // Internet Radio playback (plain streams and HLS)
+    val media3 = "1.8.0"
+    implementation("androidx.media3:media3-exoplayer:$media3")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3")
 }

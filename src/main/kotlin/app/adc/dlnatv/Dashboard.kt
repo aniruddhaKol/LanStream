@@ -1,5 +1,6 @@
 package app.adc.dlnatv
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Handler
@@ -23,6 +24,7 @@ import java.util.concurrent.Executors
 /**
  * The dashboard screen: clock and date, a photo slideshow from the chosen DLNA folder, and the weather with humidity
  * and air quality. Used by the screensaver and by Preview. Call [start] when shown and [stop] when hidden.
+ * The app (not the screensaver) also gets the DLNA / Internet Radio switch: see [enableModes].
  */
 class Dashboard(private val context: Context) {
     val view: View = LayoutInflater.from(context).inflate(R.layout.dashboard, null)
@@ -71,6 +73,19 @@ class Dashboard(private val context: Context) {
     private val info: android.widget.TableLayout = view.findViewById(R.id.photoInfo)
     private val frame: ZigzagFrame = view.findViewById(R.id.frame)
     private val weatherPanel: View = view.findViewById(R.id.weatherPanel)
+    private val modeSwitch: View = view.findViewById(R.id.modeSwitch)
+    private val modeDlna: View = view.findViewById(R.id.modeDlna)
+    private val modeRadio: View = view.findViewById(R.id.modeRadio)
+    private val radioView: View = view.findViewById(R.id.radioPanel)
+
+    /** Internet Radio, made when the app first switches to it (never in the screensaver). */
+    var radio: RadioPanel? = null
+        private set
+    private var activity: Activity? = null
+
+    /** True while Internet Radio is shown instead of the photos (app only). */
+    var radioMode = false
+        private set
 
     private val screenWidth = context.resources.displayMetrics.widthPixels
     private val screenHeight = context.resources.displayMetrics.heightPixels
@@ -93,6 +108,8 @@ class Dashboard(private val context: Context) {
     fun release() {
         stop()
         work.shutdownNow()
+        radio?.release()
+        radio = null
     }
 
     // ------------------------------------------------------------ clock
@@ -201,6 +218,9 @@ class Dashboard(private val context: Context) {
             return
         }
         main.removeCallbacks(nextPhoto)
+        if (radioMode) {
+            return // no slideshow behind the radio; it goes on when the photos come back
+        }
         main.postDelayed(nextPhoto, prefs.slideSeconds * 1000L)
         work.execute {
             val slide = pick(direction)
@@ -438,6 +458,65 @@ class Dashboard(private val context: Context) {
         settingsButton.visibility = View.VISIBLE
         settingsButton.setOnClickListener { open() }
         frame.requestFocus()
+    }
+
+    // ------------------------------------------------------------ DLNA / Internet Radio switch (app only)
+
+    /** Shows the top bar's switch and opens the mode used last time. */
+    fun enableModes(activity: Activity) {
+        this.activity = activity
+        modeSwitch.visibility = View.VISIBLE
+        modeDlna.setOnClickListener { setRadioMode(false) }
+        modeRadio.setOnClickListener { setRadioMode(true) }
+        setRadioMode(prefs.radioMode, focus = false)
+    }
+
+    private fun setRadioMode(on: Boolean, focus: Boolean = true) {
+        val host = activity ?: return
+        if (on && radio == null) {
+            radio = RadioPanel(host, radioView)
+        }
+        val changed = on != radioMode
+        radioMode = on
+        prefs.radioMode = on
+        modeDlna.isSelected = !on
+        modeRadio.isSelected = on
+        frame.visibility = if (on) View.GONE else View.VISIBLE
+        radioView.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) {
+            info.visibility = View.GONE
+            status.text = ""
+            main.removeCallbacks(nextPhoto)
+        } else {
+            radio?.stop()
+            if (changed) {
+                step(1)
+            }
+        }
+        if (focus) {
+            focusMain()
+        }
+    }
+
+    /** The remote's focus is on the top bar (switch or gear): ◀ ▶ move along it. */
+    val topBarFocused get() = modeDlna.hasFocus() || modeRadio.hasFocus() || settingsButton.hasFocus()
+
+    /** ▲ from the photo: the chosen half of the switch (or the gear when there is no switch). */
+    fun focusTopBar() {
+        when {
+            modeSwitch.visibility != View.VISIBLE -> settingsButton.requestFocus()
+            radioMode -> modeRadio.requestFocus()
+            else -> modeDlna.requestFocus()
+        }
+    }
+
+    /** The photo, or the radio's first card. */
+    fun focusMain() {
+        if (radioMode) {
+            radio?.focusDefault()
+        } else {
+            frame.requestFocus()
+        }
     }
 
     val settingsFocused get() = settingsButton.hasFocus()

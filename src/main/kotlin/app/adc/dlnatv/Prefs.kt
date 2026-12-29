@@ -63,6 +63,11 @@ class Prefs(context: Context) {
         get() = p.getInt("slide_seconds", 30)
         set(v) = p.edit().putInt("slide_seconds", v).apply()
 
+    /** The app shows Internet Radio instead of the photos (the screensaver always shows the photos). */
+    var radioMode: Boolean
+        get() = p.getBoolean("radio_mode", false)
+        set(v) = p.edit().putBoolean("radio_mode", v).apply()
+
     val hasServer get() = serverUdn.isNotEmpty()
     val hasPlace get() = place.isNotEmpty() && !latitude.isNaN() && !longitude.isNaN()
 }
