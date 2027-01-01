@@ -3,7 +3,11 @@
 param(
     [string]$Android = 'C:\workspace\Android',
     [switch]$DebugBuild,
-    [string]$Output = (Join-Path $PSScriptRoot 'build\DlnaTV.apk')
+    [string]$Output = (Join-Path $PSScriptRoot 'build\DlnaTV.apk'),
+    # Release builds are also published to PriKosh (served at /download/lanstream and in its FTP Apps folder)...
+    [string]$PriKoshClients = 'C:\workspace\localCloud\server\clients',
+    # ...and copied here as LanStream-v<version>.apk.
+    [string]$CopyTo = (Join-Path $env:USERPROFILE 'Downloads')
 )
 $jdk = Join-Path $Android 'jdk-17.0.21.0.2+1'   # Gradle 8.13 runs on Java 17-23
 $sdk = Join-Path $Android 'Sdk'
@@ -45,3 +49,30 @@ $versionedApk = Join-Path $versioned "DlnaTV-v$versionName$suffix.apk"
 Copy-Item -Force -LiteralPath $Output -Destination $versionedApk
 Write-Host "Versioned: $versionedApk"
 Publish-Latest $versionedApk
+
+# Release builds only: publish to PriKosh (lanstream\LanStream.apk + "lanstream" in versions.json, other keys kept)
+# and keep a copy in $CopyTo.
+if (-not $DebugBuild) {
+    if ($PriKoshClients -and (Test-Path -LiteralPath (Split-Path $PriKoshClients -Parent))) {
+        $published = Join-Path $PriKoshClients 'lanstream'
+        New-Item -ItemType Directory -Force -Path $published | Out-Null
+        Copy-Item -Force -LiteralPath $Output -Destination (Join-Path $published 'LanStream.apk')
+        $file = Join-Path $PriKoshClients 'versions.json'
+        $versions = [ordered]@{}
+        if (Test-Path -LiteralPath $file) {
+            try { (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $versions[$_.Name] = $_.Value } } catch { }
+        }
+        $versions['lanstream'] = $versionName
+        [IO.File]::WriteAllText($file, ($versions | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
+        Write-Host "PriKosh: $published\LanStream.apk (version $versionName)"
+    }
+    else {
+        Write-Warning "PriKosh folder not found ($PriKoshClients): not published there."
+    }
+    if ($CopyTo) {
+        New-Item -ItemType Directory -Force -Path $CopyTo | Out-Null
+        $copy = Join-Path $CopyTo "LanStream-v$versionName.apk"
+        Copy-Item -Force -LiteralPath $Output -Destination $copy
+        Write-Host "Copy: $copy"
+    }
+}

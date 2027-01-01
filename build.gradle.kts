@@ -15,7 +15,7 @@ android {
         targetSdk = 36
         // Build number: build.ps1 adds 1 on every build. versionName: patch +1 in every release (0.1.0 … 0.1.49, then 0.2.0).
         versionCode = file("build-number.txt").readText().trim().toInt()
-        versionName = "0.1.3"
+        versionName = "0.1.4"
     }
 
     buildTypes {
