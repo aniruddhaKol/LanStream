@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recent search row (lavender; the list alternates white and lavender); white with a royal-blue ring when focused -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/card_focused" />
+            <stroke
+                android:width="3dp"
+                android:color="@color/brand" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/pill" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</selector>

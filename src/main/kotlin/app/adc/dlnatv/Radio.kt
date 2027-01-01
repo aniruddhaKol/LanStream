@@ -83,22 +83,24 @@ object Radio {
         }
     }
 
-    fun byLanguage(language: String): List<Station> {
-        return stations("/json/stations/bylanguageexact/${path(language)}?order=clickcount&reverse=true&$LIST")
+    /** Stations in the language; [country] (two letters) keeps only that country's, "" = all countries. */
+    fun byLanguage(language: String, country: String): List<Station> {
+        return stations("/json/stations/search?language=${path(language)}&languageExact=true${countryFilter(country)}&order=clickcount&reverse=true&$LIST")
     }
 
-    fun byGenre(genre: String): List<Station> {
-        return stations("/json/stations/bytagexact/${path(genre)}?order=clickcount&reverse=true&$LIST")
+    /** Stations in the genre; [country] (two letters) keeps only that country's, "" = all countries. */
+    fun byGenre(genre: String, country: String): List<Station> {
+        return stations("/json/stations/search?tag=${path(genre)}&tagExact=true${countryFilter(country)}&order=clickcount&reverse=true&$LIST")
     }
 
-    /** By station name, then genre, then language; each station once. */
-    fun search(query: String): List<Station> {
+    /** By station name, then genre, then language; each station once. [country] (two letters) keeps only that country's. */
+    fun search(query: String, country: String): List<Station> {
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         val seen = HashSet<String>()
         val found = ArrayList<Station>()
         for (field in listOf("name", "tag", "language")) {
             val list = runCatching {
-                stations("/json/stations/search?$field=$q&order=clickcount&reverse=true&hidebroken=true&limit=40")
+                stations("/json/stations/search?$field=$q${countryFilter(country)}&order=clickcount&reverse=true&hidebroken=true&limit=40")
             }.getOrDefault(emptyList())
             for (station in list) {
                 if (seen.add(station.id)) {
@@ -189,6 +191,8 @@ object Radio {
         }
         return list
     }
+
+    private fun countryFilter(country: String) = if (country.length == 2) "&countrycode=${country.uppercase()}" else ""
 
     private fun path(text: String) = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
 

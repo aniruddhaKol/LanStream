@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.res.ColorStateList
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -73,6 +74,7 @@ class RadioPanel(private val activity: Activity, private val root: View) {
         Tab.GENRES to root.findViewById(R.id.tabGenres)
     )
     private val searchButton: ImageButton = root.findViewById(R.id.searchButton)
+    private val indiaOnly: TextView = root.findViewById(R.id.indiaOnly)
     private val gridTitle: TextView = root.findViewById(R.id.gridTitle)
     private val gridScroll: ScrollView = root.findViewById(R.id.gridScroll)
     private val grid: LinearLayout = root.findViewById(R.id.grid)
@@ -93,6 +95,9 @@ class RadioPanel(private val activity: Activity, private val root: View) {
     private var listRequest = 0
     private var playRequest = 0
     private var focusGridWhenLoaded = false
+
+    /** OK is being held on a card and its menu was opened: the key's release must not also play the station. */
+    private var longPressed = false
     private var released = false
 
     init {
@@ -114,6 +119,8 @@ class RadioPanel(private val activity: Activity, private val root: View) {
             view.setOnClickListener { open(t) }
         }
         searchButton.setOnClickListener { askSearch() }
+        indiaOnly.setOnClickListener { toggleIndiaOnly() }
+        showIndiaOnly()
         playButton.setOnClickListener { togglePlay() }
         nextButton.setOnClickListener { step(1) }
         previousButton.setOnClickListener { step(-1) }
@@ -176,10 +183,31 @@ class RadioPanel(private val activity: Activity, private val root: View) {
 
     private fun toggleFavourite() {
         val station = playing ?: return
+        toggleFavourite(station, -1)
+    }
+
+    /** Adds or removes the station; in Favourites the grid is redrawn and the focus stays at [focusAt] (-1 = leave it). */
+    private fun toggleFavourite(station: Radio.Station, focusAt: Int) {
         favourites.toggle(station)
         showNow()
         if (tab == Tab.FAVOURITES && openedGroup == null) {
             showStations(favourites.list(), FAVOURITES_EMPTY)
+            if (focusAt >= 0) {
+                (cards().getOrNull(focusAt) ?: cards().lastOrNull() ?: tabs[Tab.FAVOURITES])?.requestFocus()
+            }
+        }
+    }
+
+    /** Long press on a station card: add to or remove from favourites. */
+    private fun askFavourite(station: Radio.Station, index: Int) {
+        val favourite = favourites.contains(station)
+        val choice = if (favourite) {
+            TvDialog.Choice("Remove from favourites", R.drawable.ic_heart_outline)
+        } else {
+            TvDialog.Choice("Add to favourites", R.drawable.ic_heart)
+        }
+        TvDialog.choose(activity, R.drawable.ic_heart, station.name, listOf(choice)) {
+            toggleFavourite(station, index)
         }
     }
 
@@ -238,7 +266,7 @@ class RadioPanel(private val activity: Activity, private val root: View) {
                 showStations(favourites.list(), FAVOURITES_EMPTY)
             }
             Tab.POPULAR -> {
-                val country = country()
+                val country = listCountry().ifEmpty { country() }
                 val title = if (country.isNotEmpty()) "Most listened in ${java.util.Locale("", country).displayCountry}" else "Most listened worldwide"
                 loadStations(title, "No stations found") { Radio.popular(country) }
             }
@@ -251,25 +279,55 @@ class RadioPanel(private val activity: Activity, private val root: View) {
         openedGroup = group
         focusGridWhenLoaded = true
         val title = "${group.name.replaceFirstChar { it.titlecase() }}  ·  Back for all ${if (tab == Tab.LANGUAGES) "languages" else "genres"}"
+        val country = listCountry()
+        val where = if (country.isNotEmpty()) " from India" else ""
         if (tab == Tab.LANGUAGES) {
-            loadStations(title, "No stations in this language") { Radio.byLanguage(group.name) }
+            loadStations(title, "No stations$where in this language") { Radio.byLanguage(group.name, country) }
         } else {
-            loadStations(title, "No stations in this genre") { Radio.byGenre(group.name) }
+            loadStations(title, "No stations$where in this genre") { Radio.byGenre(group.name, country) }
+        }
+    }
+
+    /** The country the station lists keep to: India when "India only" is ticked, else "" (all countries). */
+    private fun listCountry() = if (prefs.radioIndiaOnly) "IN" else ""
+
+    private fun showIndiaOnly() {
+        val on = prefs.radioIndiaOnly
+        indiaOnly.setCompoundDrawablesRelativeWithIntrinsicBounds(if (on) R.drawable.ic_checkbox_on else R.drawable.ic_checkbox_off, 0, 0, 0)
+        indiaOnly.contentDescription = if (on) "India only, on" else "India only, off"
+    }
+
+    /** Ticks / unticks "India only" and reloads the station list shown now (Favourites and the group lists stay). */
+    private fun toggleIndiaOnly() {
+        prefs.radioIndiaOnly = !prefs.radioIndiaOnly
+        showIndiaOnly()
+        val group = openedGroup
+        when {
+            tab == null && query.isNotEmpty() -> runSearch()
+            group != null -> {
+                openGroup(group)
+                focusGridWhenLoaded = false
+            }
+            tab == Tab.POPULAR -> open(Tab.POPULAR)
         }
     }
 
     private fun askSearch() {
-        TvDialog.input(activity, R.drawable.ic_search, "Search radio stations", "Station name, language or genre", query, "Search") { words ->
-            if (words.isBlank()) {
-                return@input
-            }
-            query = words.trim()
+        RadioSearch(activity, prefs) { words ->
+            query = words
             tab = null
             openedGroup = null
             selectTab()
             focusGridWhenLoaded = true
-            loadStations("Search · “$query”  ·  Back for Favourites", "No stations found for “$query”") { Radio.search(query) }
-        }
+            runSearch()
+        }.show()
+    }
+
+    private fun runSearch() {
+        val q = query
+        val country = listCountry()
+        val where = if (country.isNotEmpty()) " in India" else ""
+        loadStations("Search · “$q”$where  ·  Back for Favourites", "No stations found for “$q”$where") { Radio.search(q, country) }
     }
 
     /** Back on the remote: out of a language / genre or the search results. False when there is nothing to go back from. */
@@ -342,7 +400,7 @@ class RadioPanel(private val activity: Activity, private val root: View) {
             return
         }
         gridMessage.visibility = View.GONE
-        fill(list.size) { card, i ->
+        fill(list.size, longPress = { i -> askFavourite(list[i], i) }) { card, i ->
             val station = list[i]
             card.tag = station.id
             card.findViewById<TextView>(R.id.cardName).text = station.name
@@ -380,10 +438,14 @@ class RadioPanel(private val activity: Activity, private val root: View) {
         afterFill()
     }
 
-    /** The grid's cards, three to a row; a short last row keeps the same card width. */
-    private fun fill(count: Int, bind: (View, Int) -> Unit) {
+    /**
+     * The grid's cards, three to a row; a short last row keeps the same card width. Right on the last card of a row
+     * goes to the first card of the next row, and from the very last card back to the first.
+     */
+    private fun fill(count: Int, longPress: ((Int) -> Unit)? = null, bind: (View, Int) -> Unit) {
         var row: LinearLayout? = null
         val gap = (5 * dp).toInt()
+        val made = ArrayList<View>(count)
         for (i in 0 until count) {
             if (i % COLUMNS == 0) {
                 row = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
@@ -396,6 +458,41 @@ class RadioPanel(private val activity: Activity, private val root: View) {
             (card.layoutParams as LinearLayout.LayoutParams).setMargins(gap, 0, gap, 0)
             bind(card, i)
             target.addView(card)
+            made += card
+            val rowEnd = i % COLUMNS == COLUMNS - 1 || i == count - 1
+            if (longPress != null) {
+                // OK held: the view's own long-click timer or the remote's long-press key, whichever comes first
+                card.setOnLongClickListener {
+                    if (!longPressed) {
+                        longPressed = true
+                        longPress(i)
+                    }
+                    true
+                }
+            }
+            card.setOnKeyListener { _, keyCode, event ->
+                val ok = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                when {
+                    rowEnd && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && event.action == KeyEvent.ACTION_DOWN -> {
+                        made[(i + 1) % made.size].requestFocus()
+                        true
+                    }
+                    longPress != null && ok && event.action == KeyEvent.ACTION_DOWN -> {
+                        if (event.repeatCount == 0) {
+                            longPressed = false
+                            false
+                        } else {
+                            if (event.isLongPress && !longPressed) {
+                                longPressed = true
+                                longPress(i)
+                            }
+                            true
+                        }
+                    }
+                    longPress != null && ok && event.action == KeyEvent.ACTION_UP && longPressed -> true
+                    else -> false
+                }
+            }
         }
         val missing = (COLUMNS - count % COLUMNS) % COLUMNS
         repeat(missing) {
@@ -443,6 +540,21 @@ class RadioPanel(private val activity: Activity, private val root: View) {
 
     private fun firstCard(): View? = (grid.getChildAt(0) as? LinearLayout)?.getChildAt(0)
 
+    /** The cards in the grid now, in order (the spacers of a short last row left out). */
+    private fun cards(): List<View> {
+        val list = ArrayList<View>()
+        for (r in 0 until grid.childCount) {
+            val row = grid.getChildAt(r) as? LinearLayout ?: continue
+            for (c in 0 until row.childCount) {
+                val card = row.getChildAt(c)
+                if (card !is Space) {
+                    list += card
+                }
+            }
+        }
+        return list
+    }
+
     /** Where the remote's focus goes when the radio opens: the first card, or the chosen tab. */
     fun focusDefault() {
         (firstCard() ?: tab?.let { tabs[it] } ?: searchButton).requestFocus()
@@ -484,7 +596,7 @@ class RadioPanel(private val activity: Activity, private val root: View) {
 
     companion object {
         private const val COLUMNS = 3
-        private const val FAVOURITES_EMPTY = "No favourites yet.\nPlay a station and press ♥ to keep it here."
+        private const val FAVOURITES_EMPTY = "No favourites yet.\nPlay a station and press ♥, or hold OK on a station, to keep it here."
         private const val OFFLINE = "Can't reach the radio directory (radio-browser.info).\nCheck the internet connection."
         private const val GREEN = 0xFF22B55E.toInt()
         private const val AMBER = 0xFFF2A93B.toInt()

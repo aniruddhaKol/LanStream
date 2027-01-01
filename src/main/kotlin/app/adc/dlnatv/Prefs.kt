@@ -68,6 +68,24 @@ class Prefs(context: Context) {
         get() = p.getBoolean("radio_mode", false)
         set(v) = p.edit().putBoolean("radio_mode", v).apply()
 
+    /** Internet Radio: only stations from India in Popular, languages, genres and search. */
+    var radioIndiaOnly: Boolean
+        get() = p.getBoolean("radio_india_only", true)
+        set(v) = p.edit().putBoolean("radio_india_only", v).apply()
+
+    /** Internet Radio: the last 15 searches, newest first. */
+    var radioSearches: List<String>
+        get() {
+            val a = runCatching { org.json.JSONArray(p.getString("radio_searches", "[]")) }.getOrDefault(org.json.JSONArray())
+            return List(a.length()) { a.optString(it) }.filter { it.isNotBlank() }
+        }
+        set(v) = p.edit().putString("radio_searches", org.json.JSONArray(v.take(15)).toString()).apply()
+
+    /** Puts the search first in the history (once, whatever its case), keeping the last 15. */
+    fun rememberRadioSearch(query: String) {
+        radioSearches = listOf(query) + radioSearches.filter { !it.equals(query, ignoreCase = true) }
+    }
+
     val hasServer get() = serverUdn.isNotEmpty()
     val hasPlace get() = place.isNotEmpty() && !latitude.isNaN() && !longitude.isNaN()
 }

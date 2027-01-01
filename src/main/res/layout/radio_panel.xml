@@ -247,6 +247,22 @@
                 android:padding="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_radio_search" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- India only: Popular, languages, genres and search keep to stations from India -->
+            <TextView
+                android:id="@+id/indiaOnly"
+                style="@style/RadioTab"
+                android:drawableStart="@drawable/ic_checkbox_on"
+                android:drawablePadding="6dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="India only"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <View

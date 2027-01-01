@@ -44,6 +44,23 @@
     </style>
 
     <!-- Radio tabs (Favourites, Popular, Languages, Genres): chosen tab bold with a navy bar under it -->
+    <!-- Buttons in the radio search (Cancel, Search, Clear all): the TvDialog button look -->
+    <style name="SearchButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:background">@drawable/dialog_button</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">@font/lato_bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">96dp</item>
+        <item name="android:paddingStart">28dp</item>
+        <item name="android:paddingEnd">28dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textColor">@color/ink_deep</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
     <style name="RadioTab">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">match_parent</item>
@@ -51,11 +68,11 @@
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:gravity">center</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
         <item name="android:paddingBottom">8dp</item>
         <item name="android:textColor">@color/ink</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:textSize">16sp</item>
     </style>
 
     <style name="Theme.DlnaTv.Fullscreen">
